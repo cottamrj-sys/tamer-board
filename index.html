@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tamer Companion Board</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#14161c;--panel:#1e2129;--panel2:#23262f;--line:#2c303a;--line2:#3a3f4b;--ink:#ECE8DF;--muted:#A8A39A;--gold:#E0A43A;--gold2:#F2C26B;--goldbg:#3a2f1c;--red:#E5615A;--redbg:#4a2226;--redink:#FFB4AE;--green:#4FB286;--greenbg:#1f3d31;--greenink:#A6E3C6;--blue:#8FB8E8;--bluebg:#1d2c3d;--blueink:#CFE2F7;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior-y:contain}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--panel2);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.gold{border:2px solid var(--gold);background:transparent;color:var(--gold2)}
+button.on{border:2px solid var(--gold);background:var(--goldbg);color:var(--gold2)}
+button.danger{border-color:#5a2a2e;background:#2a1c1e;color:var(--redink)}
+button.armed{border:2px solid var(--blue);background:var(--bluebg);color:var(--blueink)}
+.serif{font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:900px;margin:0 auto;padding:12px 14px 96px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{margin:0;font-size:28px;color:var(--gold);flex:1}
+.sub{color:var(--muted);font-size:15px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:var(--panel);border:2px solid var(--line);text-align:left;color:var(--ink);font-weight:400;min-height:0}
+.card.out{border-color:var(--gold)}
+.card .row1{display:flex;gap:12px;align-items:center}
+.spr{width:128px;height:80px;flex:none;border-radius:10px;background:#262a33;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.spr img{width:128px;height:80px;image-rendering:pixelated}
+.spr .ph{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.name{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:21px;line-height:1.15}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.hpline{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hpbig{font-size:26px;font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:15px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--goldbg);color:var(--gold2)}
+.chip.red{background:var(--redbg);color:var(--redink)}.chip.blue{background:var(--bluebg);color:var(--blueink)}.chip.green{background:var(--green);color:#14161c}.chip.down{background:var(--red);color:#14161c}
+.empty{border:2px dashed var(--line);border-radius:16px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);padding:12px;text-align:center}
+.banner{background:var(--bluebg);color:var(--blueink);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;font-size:15px}
+.banner span{flex:1}
+.footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+/* companion */
+.hero{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+@media(min-width:700px){.hero{grid-template-columns:260px 1fr}}
+.sprbox{position:relative;height:150px;border-radius:14px;background:#262a33;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sprbox img{position:relative;width:192px;height:120px;image-rendering:pixelated}
+.aura{position:absolute;inset:0;animation:pulse 2.4s ease-in-out infinite}
+.pt{position:absolute;width:6px;height:6px;opacity:0}
+.vesseltag{position:absolute;left:8px;right:8px;bottom:8px;padding:4px 0;border-radius:8px;background:rgba(29,44,61,.92);border:1px solid var(--blue);text-align:center;font-weight:600;font-size:14px;color:var(--blueink)}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat3 div{background:var(--panel2);border-radius:10px;padding:6px 0;text-align:center}
+.stat3 b{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em}
+.stat3 strong{font-size:22px}
+.stat3 strong.mod{color:var(--gold2)}
+.tabs{display:flex;overflow-x:auto;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 12px;scrollbar-width:none}
+.tabs button{flex:1 0 auto;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);border-bottom:3px solid transparent;padding:0 6px;font-size:16px}
+.tabs button.sel{color:var(--ink);background:var(--panel);border-bottom-color:var(--gold)}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.hpnum{font-size:64px;font-weight:700;line-height:1}
+.track{position:relative;height:50px;margin:8px 0 10px;touch-action:none}
+.track .bar{position:absolute;left:14px;right:14px;bottom:0;height:14px;border-radius:7px}
+.marker{position:absolute;bottom:0;width:30px;height:48px;border-radius:15px 15px 6px 6px;background:linear-gradient(#F2E6C8,#D9C79C);border:3px solid #14161c;box-shadow:0 2px 0 var(--gold);pointer-events:none}
+.marker .grab{position:absolute;left:-8px;right:-8px;top:-6px;height:38px;pointer-events:auto;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#14161c}
+.btn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.btn4 button{height:56px;font-size:24px;font-weight:800;border:0}
+.dmg{background:var(--redbg)!important;color:var(--redink)!important}.heal{background:var(--greenbg)!important;color:var(--greenink)!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sect{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:700;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:4px;margin:14px 0 8px}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.gear button{min-height:58px;text-align:left;padding:6px 10px;font-weight:600}
+.gear small{display:block;font-weight:500;font-size:14px}
+.ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.ab{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ab div,.ab button{text-align:center;padding:6px 0;border-radius:10px;background:var(--panel);border:2px solid var(--line)}
+.ab b{display:block;font-size:13px;color:var(--gold);letter-spacing:.06em}
+.ab strong{display:block;font-size:24px}
+.ab span{display:block;font-size:15px;font-weight:700}
+.kv{margin:6px 0}
+.kv b{color:var(--gold)}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.conds{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pip{width:40px;height:40px;min-height:40px;padding:0;border-radius:20px;border:3px solid var(--gold);flex:none}
+.pip.full{background:var(--gold)}.pip.spent{background:transparent}
+.dim{color:#7d776e}
+.logrow{display:flex;align-items:center;gap:8px;min-height:44px}
+.logrow span{flex:1}
+/* sheets */
+.sheet-bg{position:fixed;inset:0;background:rgba(8,9,12,.78);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+@media(min-width:700px){.sheet-bg{align-items:center}}
+.sheet{width:100%;max-width:720px;max-height:92vh;overflow-y:auto;background:#1a1c23;border:1px solid var(--line2);border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{border-radius:18px}}
+.sheet h2{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--gold);font-size:24px;flex:1}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 18px;font-size:15px}
+.rules div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--panel2);padding:4px 0}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;padding:0;font-size:22px}
+.step .v{min-width:36px;text-align:center;font-weight:800;font-size:22px;color:var(--gold2)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{background:#11131a;border:1px solid var(--line2);border-radius:10px;min-height:44px;padding:8px 10px;font-size:16px;color:var(--ink);width:100%}
+textarea{min-height:70px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px}
+.erow{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.cb{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;color:var(--ink)}
+.cb input{width:22px;height:22px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:#2a2418;border:1px solid var(--gold);color:var(--gold2);padding:10px 14px;border-radius:12px;font-weight:600;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.badge{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:6px;background:#5a2a2e;color:#FFD3CF}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes fxRise{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes fxFall{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(70px)}}
+@keyframes fxFlicker{0%,100%{opacity:0}8%{opacity:1}16%{opacity:0}52%{opacity:0}58%{opacity:1}63%{opacity:0}}
+@keyframes fxDrip{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(36px)}}
+@media(prefers-reduced-motion:reduce){.aura,.pt{animation:none!important}.pt{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<input type="file" id="spriteFile" accept="image/*" hidden>
+<script>
+{
+/* ================= data ================= */
+const KEY = 'tamerBoard.v1';
+const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+const SKILLS = [['Acrobatics','DEX'],['Animal Handling','WIS'],['Arcana','INT'],['Athletics','STR'],['Deception','CHA'],['History','INT'],['Insight','WIS'],['Intimidation','CHA'],['Investigation','INT'],['Medicine','WIS'],['Nature','INT'],['Perception','WIS'],['Performance','CHA'],['Persuasion','CHA'],['Religion','INT'],['Sleight of Hand','DEX'],['Stealth','DEX'],['Survival','WIS']];
+const CONDS = ['Blinded','Charmed','Deafened','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating','Hidden','Diseased'];
+const ELEM = { None: null, Acid: '#9BE15D', Cold: '#7FD4FF', Fire: '#FF7A2F', Lightning: '#F5E663' };
+const EORDER = ['None', 'Acid', 'Cold', 'Fire', 'Lightning'];
+const FX = { Acid: ['fxDrip 1.6s ease-in', [[30,68],[42,72],[54,70],[66,66],[48,74],[36,64],[60,62],[72,70]]], Cold: ['fxFall 2.6s linear', [[16,4],[28,12],[42,2],[56,10],[70,6],[84,14],[34,20],[62,18]]], Fire: ['fxRise 1.9s linear', [[18,82],[30,90],[44,78],[58,88],[70,80],[82,86],[38,70],[64,72]]], Lightning: ['fxFlicker 1.4s steps(1)', [[14,30],[26,72],[40,18],[60,80],[74,26],[86,64],[50,10],[20,52]]] };
+const DISCHARGE = {
+  Acid: ['Caustic Mist', '20-ft cube of acid vapour for 1 minute; a creature starting its turn inside makes a CON save, 4d4 acid (half on success).'],
+  Cold: ['Snap Freeze', '10-ft radius; CON save, 4d8 cold and speed halved (half damage and no slow on success).'],
+  Fire: ['Flametongue', '25-ft cone; DEX save, 6d6 fire (half on success); ignites unattended flammable objects.'],
+  Lightning: ['Sparkstep', '10-ft radius; DEX save, 4d6 lightning and no reactions (half, reactions allowed on success); then it can fly 30 ft.']
+};
+const SAMPLE_LEO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAYAAABOzvzpAAAEK0lEQVR4XuWaT0hUURTGn+K2XVRUi3AhtWkTJeJSbdVCgoyIYQgsSCGEoFUh4k6QRNLAghCJqDYtWvVnKWFRRASFC4nIyGjXPuO79j3PnDn3vXvfjDJjPxjmOXPfe/c7/+65b2xJmpSOw0fXOfXlzx9afDJCxzUVEPV1dS19SZGSkHFeyzUqEPXi5fNk9fuPdIoH9u9Lenv6qqbsGycjpqkMYIknMIJGGkmOg7FohLZG9bQPKWrX0tvkd+cxN9QSS7LGtTabARZfvUmnTPGS0dHxKklynDwfNFUKAKTB/MJCYb+VS6WKGtBUEcAakOdxjRUVpKkioFbvg6aNAMv7IZGgvY+lUfYN27YK+JoVC19n9+79x2Tvnt3uFAgbG7uRnt4/PpCUz5cSWR/g7ZH715Pkz+Zd9GpRlxQIEQfLh2I1NWBi8mZqgFqQaVBTBFC4JW7w4rCb4907M+4d3stidua2+3po+LLXWFnXONLRXsgm0QaQ3qZwPTGIgRAAQ/DYhxwvj4vybeGxO/Vg6Yx5Ccy7t6dvHakWZABLNEA+scjIfMTx2s9f6c2Zt1buauR1inL61lTyemnRe7qsA5l9AISz+sJq3FzgAhQP7+Klqy08iZcUhDEYC+PI8RjD8QTfZ63fFk+ePks/PtHZ7Y7lZ0R2g94IkMtOVp9NtOdiPWkZKiRiJP2nTjrB9D6O8ZlmbnY6XWnMVcDadVmhzgmCUMH6Or7rMoV0FBUtduDu/EP3nmmAGPEWPkG+sSyQVrpYhi1iACkcyD6jIgXqIZ6CdKOi/9bkpVDe+RqKpse1cJKmQJ54FI7uruMV97EmZYUuix8I8XRWFIVGAIugTzipiABZ7OQkIB550921uQ2VFV2KYkMTWhP0OGmsWK8Tet/XUkucAbT3LfGhWMLxWUxtIKFG1Mgil0dLiHhYEuMuDV2pSIM8UVnhOnDuQvLowb28+Tk+La+k43DNrHPh/WgDyB2UDDu9d47dj+NaoSKz0AbwESseVHWCMlwtYrqzeoiPIcbzpMoAWQKRCl9WlqseLDYCsurH0CZ/PNDFT8INEYwwNzu9LleEPBCag+WzecNS5BoO9PKrgfiRq9fcx1OTE26XF3qzNi59uqDJcJL7AmwjefHQZQrXikGPh7Gte1E4xRch7QP0ZoRQPB9wHGrvSJAGIG+Zkp6JMYL0ICMv715FqdoNMhL40ADvFE9gBB/uOdy/cJSeiQnL7aRV7o1lGiA19I+LPmJWhlpBD1BPWhmaVlMT8hwgJBXqSb2XVrcMMgp0HbCMAlgDdgJtXNbQ5hJrK0tPb2yMNorgTsAVQRphsLzxIFGHmfwbRQ6EbkvrwVbeK+0EYYS8bgrfN2o1L0pFK0wjWIaQ4n3Gss6bmpyoyWhbfa+g/65immgr65/EGB1b8Z9Z23mv/4q/zzoO3XgkJywAAAAASUVORK5CYII=';
+const SAMPLE_WOLF = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAYAAABOzvzpAAADQklEQVR4Xu2ZsWtUQRDGV7G43iIW4dQgaKWNpjIRgwRLsRViY2UlmEKCwuGBVa4QLFRENCCIhWgnQRS1EysLUZCoRxr/g0ORyPdwjnn7Znfn7Xt79079wSG52zdv5tvZ2dnVGA/t6fYWfXzjUgMf7t66nvmifZf2me0ugzDQuXLRvF5fyz5lXp6Cm7fvGfij8QNjdk3tNBsbX4KuiAJQ8Atzh4YGJkUE8h2sP38VFGCbPUIKnjO/uGT6m/3Cc6kgf/hszszsNZ1uT3wlskQa6/J5B7dCL3vx8k1u9scNBXRyqm2efe9nfyNQCWmsj5wAAME3GS6CC4zRMqwBfO38S+SKYNNnH+mPT2iGMUaLcxu8fPVGwcad+0+0dmvBlZWaADVjQKEGcEiEPbunawkoBt9efu7sqcykPTH29yiYnW5vS9oJvAIQX79tjlwEafuzcWWk/b1PxNwSGAwGzkmCCEDbjdVBqCadP/LBrD14XHgVvsNvHPLb7iRzDQ1+nD86G/R94fjcsBEp0xRp2ljY4/2Ib/mh01s8cUz0V/oNDVQ2id3e0O+CALOHD5pWq6USgYwBEsIXpKt5yc1Ut5eNo9m3BaD1LREq0g8fPR0+9uPnr8xnsRXWigCQDVwIX5ChlCZ7fFydAgASYeXShSwTxJ4es1hGBC6EJsgylBGgLDjXiLvAn3QuJQJV2nFumT4QLIGTLeHcBmNEaCoIngfN8fYBTRfB1QDZSMHTsT7YCHEROJqdok6k6u/qBEPwO42gAIBE4IaXzpwOvadxUB3gvUvUzQ52iVEK4Nv7ieWVVfP23Xuv6NFngUkAwUsBhnAehyeJKveU0QJ8/PR5kjRyoiqCNlQUD+zfN3YReIMTQ3QGgFFlgeuQg+DRslchKgPsrbHOTNDu7XUED6IF4CKUEUCzpUlQFuD5uoIHlZZAChCcb13XGXzlDNCCKypaq6GiRTdCWttVqbQEQlDgdqGKaVhS0bglMGr+C1BF8Zj/T8Ry8F2cprDpI+o0COCo65aFg6K3em254ANOb3YtSGEzRKUM+BuoTQDMKKB/fUizL5HCpk30EtAsAyn9Q8GHlkGMzSQ1gHA5TGd0u+BpeoAUNl38Bvjh0M4sQ5RfAAAAAElFTkSuQmCC';
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+function blankCompanion(name) {
+  return {
+    id: uid(), name: name || 'New companion', size: 'Small', type: 'beast', cr: '1/2', sprite: null, element: 'None',
+    out: false, stable: false, base: { ac: 12, hp: 10, speed: 30, hitDie: 8, abil: { STR: 10, DEX: 10, CON: 10, INT: 3, WIS: 10, CHA: 6 } },
+    hp: 10, temp: 0, conds: [], exh: 0, maxAdj: 0,
+    skillProf: [], saveProf: [], senses: '', languages: '', traits: [], multiattack: '', attacks: [], dcs: [], spells: [], gear: [],
+    train: { hd: 0, hpTrain: 0, spdTrain: 0, throat: 0, saves: [], armor: [], log: [] },
+    discharge: 0, shield: false
+  };
+}
+function samples() {
+  const leo = blankCompanion('Snow Leopard');
+  Object.assign(leo, { size: 'Medium', cr: '1/2', sprite: SAMPLE_LEO, element: 'Cold', out: false, hp: 22,
+    base: { ac: 13, hp: 30, speed: 50, hitDie: 8, abil: { STR: 14, DEX: 17, CON: 12, INT: 3, WIS: 13, CHA: 7 } },
+    skillProf: ['Perception', 'Stealth', 'Athletics'], senses: 'darkvision 60 ft (sample)',
+    traits: [{ name: 'Keen Smell', text: 'Sample text. Replace with the trait from her sheet.' }],
+    attacks: [{ name: 'Bite', abil: 'DEX', reach: '5 ft', dice: '1d6', type: 'piercing', natural: true }, { name: 'Claw', abil: 'DEX', reach: '5 ft', dice: '1d4', type: 'slashing', natural: true }] });
+  const wolf = blankCompanion('Dire Wolf Pup');
+  Object.assign(wolf, { size: 'Small', cr: '1/2', sprite: SAMPLE_WOLF, element: 'Fire', out: true, hp: 9, conds: ['Prone'],
+    base: { ac: 12, hp: 19, speed: 40, hitDie: 8, abil: { STR: 14, DEX: 15, CON: 13, INT: 3, WIS: 12, CHA: 7 } },
+    skillProf: ['Perception', 'Stealth'], senses: '',
+    traits: [{ name: 'Keen Hearing and Smell', text: 'Sample text. Replace with the trait from her sheet.' }, { name: 'Pack Tactics', text: 'Sample text. Replace with the trait from her sheet.' }],
+    attacks: [{ name: 'Bite', abil: 'STR', reach: '5 ft', dice: '2d4', type: 'piercing', natural: true }],
+    dcs: [{ name: 'Chilling Howl (sample)', abil: 'CON', save: 'WIS', text: 'Creatures of the Tamer’s choice within 30 ft make a saving throw.' }],
+    spells: [{ name: 'Sample spell', detail: 'Replace with a spell she channels through this companion', uses: 2, used: 0 }],
+    gear: [{ id: uid(), name: 'Leather barding', ac: 2, maxhp: 0, speed: 0, armor: 'Light', on: true }, { id: uid(), name: 'Studded collar', ac: 1, maxhp: 0, speed: 0, armor: '', on: false }, { id: uid(), name: 'Charm of vitality', ac: 0, maxhp: 5, speed: 0, armor: '', on: false }] });
+  return { v: 1, tamer: { level: 5, spellMod: 3, extraSlots: 1, override: false, poolUsed: 0 }, companions: [leo, wolf], sampleBanner: true };
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.companions) && d.tamer) return d; } } catch (e) {}
+  return null;
+}
+let S = load() || samples();
+let storageOK = true;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; } }
+
+/* ================= rules ================= */
+const ASI_LV = [4, 8, 12, 16, 19];
+function R() {
+  const LV = S.tamer.level;
+  return {
+    LV, pb: Math.ceil(LV / 4) + 1,
+    maxComp: [3, 7, 11, 15, 19].filter((x) => LV >= x).length + 1,
+    size: LV >= 17 ? 'Huge' : LV >= 11 ? 'Large' : LV >= 5 ? 'Medium' : 'Small',
+    cr: LV >= 19 ? '6' : LV >= 16 ? '5' : LV >= 13 ? '4' : LV >= 10 ? '3' : LV >= 7 ? '2' : LV >= 4 ? '1' : '1/2',
+    impCap: LV - 1, asiCap: ASI_LV.filter((x) => LV >= x).length,
+    throatCap: LV >= 9 ? 3 : LV >= 5 ? 2 : 1,
+    die: LV >= 14 ? '1d10' : LV >= 10 ? '1d8' : LV >= 6 ? '1d6' : '1d4',
+    dc: 8 + Math.ceil(LV / 4) + 1 + S.tamer.spellMod,
+    dUses: LV >= 18 ? 2 : 1, pool: 5 * LV
+  };
+}
+const mod = (v) => Math.floor((v - 10) / 2);
+const sg = (n) => (n >= 0 ? '+' : '−') + Math.abs(n);
+const OV = () => S.tamer.override;
+function totals(c) {
+  const on = c.gear.filter((g) => g.on);
+  const cap = Math.ceil(c.base.speed * 1.5 / 5) * 5;
+  return {
+    ac: c.base.ac + on.reduce((a, g) => a + (+g.ac || 0), 0),
+    max: Math.max(1, c.base.hp + c.train.hpTrain + c.maxAdj + on.reduce((a, g) => a + (+g.maxhp || 0), 0)),
+    gearHp: on.reduce((a, g) => a + (+g.maxhp || 0), 0),
+    spd: Math.min(cap, c.base.speed + 15 * c.train.spdTrain) + on.reduce((a, g) => a + (+g.speed || 0), 0),
+    cap, bonded: on.length
+  };
+}
+const impUsed = (c) => c.train.log.filter((l) => !l.asi).length;
+const asiUsed = (c) => c.train.log.filter((l) => l.asi).length;
+const hasSaveProf = (c, k) => c.saveProf.includes(k) || c.train.saves.includes(k);
+const armorWarn = (c) => c.gear.some((g) => g.on && g.armor && !c.train.armor.includes(g.armor));
+const parseCR = (s) => (s === '1/8' ? 0.125 : s === '1/4' ? 0.25 : s === '1/2' ? 0.5 : parseFloat(s) || 0);
+const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
+
+/* ================= ui state ================= */
+const ui = { view: 'party', id: null, tab: 'hp', sheet: null, armed: '', pick: null, draft: null };
+let armTimer = null, toastTimer = null;
+function arm(name) { ui.armed = name; clearTimeout(armTimer); armTimer = setTimeout(() => { ui.armed = ''; render(); }, 3000); }
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast'; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4200);
+}
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const cur = () => S.companions.find((c) => c.id === ui.id);
+const hpCol = (p) => (p > 0.5 ? 'var(--green)' : p > 0.25 ? 'var(--gold)' : 'var(--red)');
+
+/* ================= sprite visuals ================= */
+function spriteImg(c, scale) {
+  if (!c.sprite) return '<span class="ph">NO SPRITE</span>';
+  const ec = c.out ? ELEM[c.element] : null, w = scale * 3;
+  let f = '';
+  if (!c.out) f = 'opacity:.45;filter:grayscale(.65)';
+  else if (ec) f = `filter:drop-shadow(${w}px 0 0 ${ec}) drop-shadow(-${w}px 0 0 ${ec}) drop-shadow(0 ${w}px 0 ${ec}) drop-shadow(0 -${w}px 0 ${ec}) drop-shadow(0 0 ${w * 3}px ${ec})`;
+  return `<img alt="${esc(c.name)}" src="${c.sprite}" style="${f}">`;
+}
+function heroSprite(c) {
+  const ec = c.out ? ELEM[c.element] : null;
+  let s = '';
+  if (ec) {
+    s += `<div class="aura" style="background:radial-gradient(circle at 50% 55%, ${ec}66 0%, transparent 62%)"></div>`;
+    const fx = FX[c.element];
+    fx[1].forEach((p, i) => { s += `<span class="pt" style="left:${p[0]}%;top:${p[1]}%;background:${ec};box-shadow:0 0 6px ${ec};animation:${fx[0]} ${(i * 0.27).toFixed(2)}s infinite"></span>`; });
+  }
+  s += spriteImg(c, 1);
+  if (!c.out) s += '<div class="vesseltag">In vessel · full cover, stasis</div>';
+  return s;
+}
+
+/* ================= render: party ================= */
+function renderParty() {
+  const r = R(), T = S.tamer, total = Math.min(6, r.maxComp + T.extraSlots), n = S.companions.length;
+  const out = S.companions.filter((c) => c.out).length;
+  let h = `<div class="wrap"><div class="top"><h1 class="serif">Companions</h1>`;
+  if (T.override) h += '<span class="badge">DM OVERRIDE</span>';
+  h += `<button data-a="openSettings" aria-label="Tamer settings">Lv ${r.LV} ⚙</button></div>`;
+  h += `<p class="sub">Tamer Lv ${r.LV} · ${n} of ${total}${T.extraSlots ? ' (+' + T.extraSlots + ' DM)' : ''} bonded · ${out} summoned${n > total ? ' · <span style="color:var(--redink)">over limit</span>' : ''}</p>`;
+  if (S.sampleBanner) h += `<div class="banner"><span>These two are samples. Tap one, then <b>Edit</b>, to enter her real stats, or remove them and add her own.</span><button data-a="hideBanner">OK</button></div>`;
+  h += '<div class="row" style="margin-bottom:12px">';
+  h += `<button data-a="shortRest">Short rest</button>`;
+  h += `<button data-a="longRest" class="${ui.armed === 'long' ? 'armed' : ''}">${ui.armed === 'long' ? 'Tap again: long rest' : 'Long rest'}</button></div>`;
+  h += '<div class="grid">';
+  S.companions.forEach((c) => {
+    const t = totals(c), p = Math.max(0, Math.min(1, c.hp / t.max));
+    const conds = c.conds.map((k) => (!c.out && (k === 'Poisoned' || k === 'Diseased') ? k + ' (suspended)' : k));
+    h += `<button class="card ${c.out ? 'out' : ''}" data-a="open" data-id="${c.id}">
+      <div class="row1"><div class="spr">${spriteImg(c, 0.67)}</div><div style="flex:1"><div class="name">${esc(c.name)}</div>
+      <div class="small muted"><span class="dot" style="background:${ELEM[c.element] || 'var(--muted)'}"></span>${c.element === 'None' ? 'Not infused' : esc(c.element)}</div></div></div>
+      <div class="hpline"><span class="small muted">AC ${t.ac} · ${c.out ? 'Summoned' : 'In vessel'}</span><span class="hpbig">${c.hp}<span class="small muted"> / ${t.max}</span></span></div>
+      <div class="bar"><i style="width:${Math.round(p * 100)}%;background:${hpCol(p)}"></i></div>
+      ${conds.length || c.hp === 0 ? `<div class="chips">${c.hp === 0 ? `<span class="chip ${c.stable ? 'green' : 'down'}">${c.stable ? 'STABLE' : 'DOWN'}</span>` : ''}${conds.map((k) => `<span class="chip">${esc(k)}</span>`).join('')}</div>` : ''}
+    </button>`;
+  });
+  const UNLOCK = [1, 3, 7, 11, 15, 19];
+  for (let i = n; i < 6; i++) {
+    if (i < total) h += `<div class="empty"><svg width="48" height="48" viewBox="0 0 56 56" fill="none" stroke="#5a6070" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="28" cy="22" r="15"/><path d="M28 15 L33 22 L28 29 L23 22 Z"/><path d="M18 33 L14 46 M28 37 L28 46 M38 33 L42 46 M11 48 H45"/></svg><span>Empty vessel${i >= r.maxComp ? ' (DM slot)' : ''}</span><button class="gold" data-a="add">Add companion</button></div>`;
+    else h += `<div class="empty"><span>Unlocks at Lv ${UNLOCK[Math.min(5, i - T.extraSlots)] || 19}</span>${OV() ? '<button data-a="add">Add (DM override)</button>' : ''}</div>`;
+  }
+  h += '</div><div class="footer"><button data-a="backup">Backup to file</button><button data-a="restore">Restore from file</button></div>';
+  if (!storageOK) h += '<p class="sub" style="color:var(--redink)">This browser is not saving changes. Use Backup before closing.</p>';
+  return h + '</div>';
+}
+
+/* ================= render: companion ================= */
+function renderCompanion(c) {
+  const r = R(), t = totals(c);
+  let h = `<div class="wrap"><div class="top"><button data-a="party">‹ Party</button><span style="flex:1"></span>`;
+  if (S.tamer.override) h += '<span class="badge">DM OVERRIDE</span>';
+  h += `<button data-a="openSettings">Lv ${r.LV}</button><button data-a="edit" class="gold">Edit</button></div>`;
+  h += `<div class="hero"><div class="sprbox">${heroSprite(c)}</div><div>
+    <div class="name" style="font-size:26px">${esc(c.name)}</div>
+    <div class="small muted">${esc(c.size)} ${esc(c.type)} · CR ${esc(c.cr)}</div>
+    <div class="row" style="margin:8px 0"><button data-a="cycleElem" style="border:2px solid ${ELEM[c.element] || 'var(--line2)'}"><span class="dot" style="background:${ELEM[c.element] || 'var(--muted)'}"></span>${r.LV < 3 && !OV() ? 'Infuse at Lv 3' : c.element === 'None' ? 'Not infused' : 'Infused: ' + c.element}</button>
+    <button data-a="vessel" class="${c.out ? 'gold' : 'armed'}">${c.out ? 'Recall to vessel' : 'Summon'}</button></div>
+    <div class="stat3"><div><b>AC</b><strong class="${t.ac !== c.base.ac ? 'mod' : ''}">${t.ac}</strong></div><div><b>SPEED</b><strong class="${t.spd !== c.base.speed ? 'mod' : ''}">${t.spd}</strong> <span class="small">ft</span></div><div><b>INIT</b><strong>${sg(mod(c.base.abil.DEX))}</strong></div></div>
+  </div></div>`;
+  const TABS = [['hp', 'HP'], ['stats', 'Stats'], ['actions', 'Actions'], ['spells', 'Spells'], ['train', 'Train'], ['status', 'Status']];
+  h += '<div class="tabs" role="tablist">' + TABS.map((x) => `<button role="tab" aria-selected="${ui.tab === x[0]}" class="${ui.tab === x[0] ? 'sel' : ''}" data-a="tab" data-tab="${x[0]}">${x[1]}</button>`).join('') + '</div>';
+  h += ({ hp: tabHP, stats: tabStats, actions: tabActions, spells: tabSpells, train: tabTrain, status: tabStatus })[ui.tab](c, r, t);
+  return h + '</div>';
+}
+function tabHP(c, r, t) {
+  const p = Math.max(0, Math.min(1, c.hp / t.max)), left = Math.max(0, r.pool - S.tamer.poolUsed);
+  let h = `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="lbl">HIT POINTS</div><span class="hpnum" id="hpnum">${c.hp}</span> <span class="muted" style="font-size:26px">/ ${t.max}</span></div>
+    <div style="text-align:right"><div class="lbl">TEMP HP</div><div class="step"><button data-a="temp" data-d="-1" aria-label="Remove 1 temp HP">−</button><span class="v" style="color:var(--blue)">${c.temp}</span><button data-a="temp" data-d="1" aria-label="Add 1 temp HP">+</button></div></div></div>
+    <div class="track" id="track"><div class="bar"><i id="hpbar" style="width:${Math.round(p * 100)}%;background:${hpCol(p)}"></i></div>
+    <div class="marker" id="marker" style="left:calc((100% - 30px) * ${p.toFixed(4)})"><div class="grab" id="grab" role="slider" tabindex="0" aria-label="Hit points" aria-valuemin="0" aria-valuemax="${t.max}" aria-valuenow="${c.hp}">${c.hp}</div></div></div>
+    <div class="btn4"><button class="dmg" data-a="hp" data-d="-5">−5</button><button class="dmg" data-a="hp" data-d="-1">−1</button><button class="heal" data-a="hp" data-d="1">+1</button><button class="heal" data-a="hp" data-d="5">+5</button></div>
+    <div class="row" style="margin-top:8px"><input type="number" inputmode="numeric" id="amt" min="0" placeholder="Amount" aria-label="Amount" style="width:110px;flex:none"><button class="dmg" data-a="amt" data-d="-1" style="border:0">Damage</button><button class="heal" data-a="amt" data-d="1" style="border:0">Heal</button></div>`;
+  const tags = [];
+  if (c.hp === 0) tags.push(c.stable ? '<span class="chip green">STABLE</span>' : '<span class="chip down">DOWN</span>');
+  if (!c.out) tags.push('<span class="chip blue">In vessel · full cover, stasis</span>');
+  if (armorWarn(c)) tags.push('<span class="chip red">No armor proficiency · disadv. on STR/DEX</span>');
+  c.conds.forEach((k) => tags.push(`<span class="chip">${esc(!c.out && (k === 'Poisoned' || k === 'Diseased') ? k + ' (suspended)' : k)}</span>`));
+  if (c.exh) tags.push(`<span class="chip">Exhaustion ${c.exh}</span>`);
+  if (tags.length) h += `<div class="chips" style="margin-top:10px">${tags.join('')}</div>`;
+  h += `<div class="box row" style="margin-top:12px;justify-content:space-between"><span><b>Soul Bond pool</b> <span style="color:var(--gold2);font-weight:800">${left} / ${r.pool}</span><br><span class="small muted">Heal on a short rest</span></span><span class="row"><button class="heal" data-a="pool" data-d="1" style="border:0">+1</button><button class="heal" data-a="pool" data-d="5" style="border:0">+5</button></span></div>`;
+  h += `<div class="sect">Equipment</div><p class="small muted" style="margin:0 0 8px">Bonded ${t.bonded}/3 · AC ${c.base.ac} → ${t.ac} · Max HP ${c.base.hp + c.train.hpTrain + c.maxAdj} → ${t.max}</p>`;
+  h += c.gear.length ? '<div class="gear">' + c.gear.map((g) => `<button class="${g.on ? 'on' : ''}" aria-pressed="${g.on}" data-a="gear" data-gid="${g.id}">${esc(g.name)}<small>${[g.ac ? sg(+g.ac) + ' AC' : '', g.maxhp ? sg(+g.maxhp) + ' max HP' : '', g.speed ? sg(+g.speed) + ' ft' : '', g.armor ? g.armor + ' armor' : ''].filter(Boolean).join(' · ') || 'No automatic effect'}</small></button>`).join('') + '</div>' : '<p class="small muted">No gear yet. Add items with Edit.</p>';
+  return h;
+}
+function tabStats(c, r, t) {
+  const M = {}; ABIL.forEach((k) => (M[k] = mod(c.base.abil[k])));
+  let h = '<div class="ab">' + ABIL.map((k) => `<div><b>${k}</b><strong>${sg(M[k])}</strong><span>${c.base.abil[k]}</span></div>`).join('') + '</div>';
+  const percep = c.skillProf.includes('Perception') ? M.WIS + r.pb : M.WIS;
+  h += `<p class="kv"><b>Prof. bonus</b> +${r.pb} <span class="muted small">(from Tamer level ${r.LV})</span></p>`;
+  h += `<p class="kv"><b>Saves</b> ${ABIL.map((k) => (hasSaveProf(c, k) ? `<strong>${k} ${sg(M[k] + r.pb)}</strong>` : `${k} ${sg(M[k])}`)).join(', ')}</p>`;
+  const sk = SKILLS.filter((s) => c.skillProf.includes(s[0]));
+  h += `<p class="kv"><b>Skills</b> ${sk.length ? sk.map((s) => `${s[0]} ${sg(M[s[1]] + r.pb)}`).join(', ') : 'none'}</p>`;
+  h += `<p class="kv"><b>Senses</b> ${c.senses ? esc(c.senses) + ', ' : ''}passive Perception ${10 + percep}</p>`;
+  if (c.languages) h += `<p class="kv"><b>Languages</b> ${esc(c.languages)}</p>`;
+  h += `<p class="kv"><b>Hit Dice</b> ${1 + c.train.hd}d${c.base.hitDie} <span class="muted small">(+${c.train.hd} from training; base Hit Dice are part of her sheet)</span></p>`;
+  h += `<div class="box row" style="justify-content:space-between;margin-top:10px"><span><b>Max HP ${t.max}</b><br><span class="small muted">base ${c.base.hp} · training ${sg(c.train.hpTrain)} · gear ${sg(t.gearHp)} · adjust ${sg(c.maxAdj)}</span></span><span class="step"><button data-a="maxAdj" data-d="-1" aria-label="Lower max HP">−</button><button data-a="maxAdj" data-d="1" aria-label="Raise max HP">+</button></span></div>`;
+  return h;
+}
+function tabActions(c, r, t) {
+  const M = {}; ABIL.forEach((k) => (M[k] = mod(c.base.abil[k])));
+  let h = '';
+  if (c.traits.length) h += '<div class="sect">Traits</div>' + c.traits.map((x) => `<p class="kv"><b><i>${esc(x.name)}.</i></b> ${esc(x.text)}</p>`).join('');
+  h += '<div class="sect">Actions</div>';
+  if (c.multiattack) h += `<p class="kv"><b><i>Multiattack.</i></b> ${esc(c.multiattack)} <span class="small" style="color:${r.LV >= 5 || OV() ? 'var(--greenink)' : 'var(--redink)'}">(${r.LV >= 5 || OV() ? 'available' : 'locked until Tamer level 5'})</span></p>`;
+  c.attacks.forEach((a) => {
+    const tr = a.natural ? c.train.throat : 0, m = M[a.abil] || 0;
+    h += `<p class="kv"><b><i>${esc(a.name)}.</i></b> Melee attack: <strong style="color:var(--gold2)">${sg(m + r.pb + tr)}</strong> to hit, reach ${esc(a.reach || '5 ft')}. Hit: ${esc(a.dice || '')} ${sg(m + tr)} ${esc(a.type || '')}. <span class="small muted">(${a.abil} ${sg(m)} + PB ${sg(r.pb)}${tr ? ' + training ' + sg(tr) : ''})</span></p>`;
+  });
+  c.dcs.forEach((d) => {
+    const m = M[d.abil] || 0;
+    h += `<p class="kv"><b><i>${esc(d.name)}.</i></b> ${esc(d.text)} <strong style="color:var(--gold2)">DC ${8 + m + r.pb}</strong> ${esc(d.save)} save. <span class="small muted">(8 + ${d.abil} ${sg(m)} + PB ${sg(r.pb)})</span></p>`;
+  });
+  if (!c.attacks.length && !c.dcs.length && !c.multiattack) h += '<p class="small muted">No actions yet. Add them with Edit.</p>';
+  const E = c.element, none = !ELEM[E], lock = (lv) => !(r.LV >= lv || OV());
+  h += '<div class="sect">Infuser</div>';
+  h += `<p class="kv ${lock(3) ? 'dim' : ''}"><b><i>Infuse${none ? '' : ' (' + E + ')'}.</i></b> ${lock(3) ? 'Unlocks at Tamer level 3.' : none ? 'Not infused. Choose acid, cold, fire or lightning after a long rest (tap the element button).' : `The first time it hits on its turn: +${r.die} ${E.toLowerCase()} damage.`}</p>`;
+  const pips = [];
+  for (let i = 0; i < r.dUses; i++) pips.push(`<button class="pip ${c.discharge > i ? 'spent' : 'full'}" data-a="discharge" data-i="${i}" aria-label="${c.discharge > i ? 'Restore' : 'Spend'} Elemental Discharge"></button>`);
+  h += `<div class="row ${lock(7) ? 'dim' : ''}"><p class="kv" style="flex:1"><b><i>${none ? 'Elemental Discharge' : DISCHARGE[E][0]}.</i></b> ${lock(7) ? 'Unlocks at Tamer level 7.' : none ? 'Needs an infused element.' : DISCHARGE[E][1] + ` <strong style="color:var(--gold2)">DC ${r.dc}</strong>. ${r.dUses}× per short or long rest.`}</p>${lock(7) || none ? '' : pips.join('')}</div>`;
+  h += `<div class="row ${lock(10) ? 'dim' : ''}"><p class="kv" style="flex:1"><b><i>Primordial Shield.</i></b> ${lock(10) ? 'Unlocks at Tamer level 10.' : none ? 'Needs an infused element.' : `Resistant to ${E.toLowerCase()}. Reaction: immune to it until the Tamer’s next turn, once per short or long rest.`}</p>${lock(10) || none ? '' : `<button class="pip ${c.shield ? 'spent' : 'full'}" data-a="shield" aria-label="${c.shield ? 'Restore' : 'Spend'} Primordial Shield"></button>`}</div>`;
+  h += `<p class="kv ${lock(14) ? 'dim' : ''}"><b><i>Unstable Fusion.</i></b> ${lock(14) ? 'Unlocks at Tamer level 14.' : 'Action: a second element for 1 minute, once per long rest.'}</p>`;
+  return h;
+}
+function tabSpells(c) {
+  if (!c.spells.length) return '<p class="small muted">No spells yet. Add the spells she channels through this companion with Edit.</p>';
+  return c.spells.map((sp, si) => {
+    let pips = '';
+    for (let i = 0; i < (sp.uses || 0); i++) pips += `<button class="pip ${sp.used > i ? 'spent' : 'full'}" data-a="spell" data-si="${si}" data-i="${i}" aria-label="${sp.used > i ? 'Restore' : 'Spend'} a use of ${esc(sp.name)}"></button>`;
+    return `<div class="box row" style="margin-bottom:8px"><div style="flex:1"><b>${esc(sp.name)}</b><div class="small muted">${esc(sp.detail)}</div></div>${pips}</div>`;
+  }).join('') + '<p class="small muted">Tap a circle to mark a use spent. Long rest refills them.</p>';
+}
+function tabTrain(c, r) {
+  const iu = impUsed(c), au = asiUsed(c), over = iu > r.impCap || au > r.asiCap;
+  let h = `<p style="margin:0 0 8px;font-weight:700;color:${over ? 'var(--redink)' : 'var(--muted)'}">Improvements ${iu}/${r.impCap} · ASI Hit Dice ${au}/${r.asiCap}</p>`;
+  h += `<p class="small muted" style="margin:0 0 10px">${1 + c.train.hd}d${c.base.hitDie} HD · speed cap ${totals(c).cap} ft · Go For the Throat ${c.train.throat}/${r.throatCap}</p>`;
+  const B = [['speed', 'Speed Training'], ['tough', 'Toughen Up'], ['boost', 'Ability Boost'], ['throat', 'Go For the Throat'], ['survival', 'Survival Instincts'], ['war', 'War Training'], ['asi', 'Tamer ASI: +1 HD']];
+  h += '<div class="gear">' + B.map((b) => `<button data-a="imp" data-k="${b[0]}" class="${ui.pick && ui.pick.split(':')[0] === b[0] ? 'armed' : ''}">${b[1]}</button>`).join('') + '</div>';
+  if (ui.pick) {
+    const k = ui.pick;
+    const msg = k === 'boost' ? 'Ability Boost: tap the ability to raise by 1 (max 20).' : k === 'survival' ? 'Survival Instincts: tap a saving throw to become proficient.' : 'War Training: tap an armor type (light, then medium, then heavy), or add a weapon.';
+    h += `<div class="banner" style="margin-top:10px"><span>${msg}</span><button data-a="cancelPick">Cancel</button></div>`;
+    if (k === 'boost') h += '<div class="ab">' + ABIL.map((a) => `<button data-a="pickAbil" data-k="${a}"><b>${a}</b><strong>${c.base.abil[a]}</strong></button>`).join('') + '</div>';
+    if (k === 'survival') h += '<div class="row">' + ABIL.map((a) => `<button data-a="pickSave" data-k="${a}" ${hasSaveProf(c, a) ? 'disabled style="opacity:.4"' : ''}>${a}</button>`).join('') + '</div>';
+    if (k === 'war') h += '<div class="row">' + ['Light', 'Medium', 'Heavy'].map((a) => `<button data-a="pickArmor" data-k="${a}" ${c.train.armor.includes(a) ? 'disabled style="opacity:.4"' : ''}>${a}</button>`).join('') + `<button data-a="pickWeapons">Two weapons</button></div>`;
+  }
+  h += `<p class="kv" style="margin-top:12px"><b>Save proficiencies</b> ${ABIL.filter((a) => hasSaveProf(c, a)).join(', ') || 'none'} · <b>Armor</b> ${c.train.armor.join(', ') || 'none'}</p>`;
+  h += '<div class="sect">Training log</div>';
+  h += c.train.log.length ? c.train.log.map((l, i) => `<div class="logrow"><span><b style="color:var(--gold)">${i + 1}.</b> ${esc(l.text)}</span><button class="danger" data-a="unimp" data-i="${i}" aria-label="Remove improvement ${i + 1}">✕</button></div>`).join('') : '<p class="small muted">None yet. She gains one each Tamer level after 1st.</p>';
+  return h;
+}
+function tabStatus(c) {
+  let h = '<div class="conds">' + CONDS.map((k) => `<button class="${c.conds.includes(k) ? 'on' : ''}" aria-pressed="${c.conds.includes(k)}" data-a="cond" data-k="${k}">${k}</button>`).join('') + '</div>';
+  h += `<div class="box row" style="margin-top:12px;justify-content:space-between"><b>Exhaustion</b><span class="step"><button data-a="exh" data-d="-1" aria-label="Lower exhaustion">−</button><span class="v">${c.exh}</span><button data-a="exh" data-d="1" aria-label="Raise exhaustion">+</button></span></div>`;
+  return h;
+}
+
+/* ================= sheets ================= */
+function sheetSettings() {
+  const r = R(), T = S.tamer;
+  const rows = [['Proficiency bonus', '+' + r.pb], ['Bonded companions', 'up to ' + Math.min(6, r.maxComp + T.extraSlots) + (T.extraSlots ? ` (${r.maxComp} + ${T.extraSlots} DM)` : '')], ['Max companion size', r.size], ['Max companion CR', r.cr], ['Improvements each', r.impCap], ['ASI Hit Dice', r.asiCap], ['Go For the Throat', 'max ' + r.throatCap], ['Infuse damage', r.LV >= 3 ? r.die : 'Lv 3'], ['Multiattack', r.LV >= 5 ? 'yes' : 'Lv 5'], ['Elemental Discharge', r.LV >= 7 ? r.dUses + '× per rest' : 'Lv 7'], ['Primordial Shield', r.LV >= 10 ? 'yes' : 'Lv 10'], ['Unstable Fusion', r.LV >= 14 ? 'yes' : 'Lv 14'], ['Spell save DC', r.dc], ['Soul Bond pool', r.pool + ' HP']];
+  const warn = S.companions.filter((c) => parseCR(c.cr) > parseCR(r.cr) || SIZES.indexOf(c.size) > SIZES.indexOf(r.size)).map((c) => esc(c.name));
+  return `<div class="row" style="margin-bottom:10px"><h2>Tamer · Infuser</h2><button data-a="closeSheet">Done</button></div>
+    <div class="fgrid" style="margin-bottom:10px">
+      <div class="box row" style="justify-content:space-between"><b>Tamer level</b><span class="step"><button data-a="level" data-d="-1" aria-label="Lower level">−</button><span class="v">${r.LV}</span><button data-a="level" data-d="1" aria-label="Raise level">+</button></span></div>
+      <div class="box row" style="justify-content:space-between"><b>Spellcasting mod</b><span class="step"><button data-a="spellMod" data-d="-1" aria-label="Lower spellcasting modifier">−</button><span class="v">${sg(T.spellMod)}</span><button data-a="spellMod" data-d="1" aria-label="Raise spellcasting modifier">+</button></span></div>
+    </div>
+    <div class="rules">${rows.map((x) => `<div><span class="muted">${x[0]}</span><strong style="color:${/^Lv /.test(String(x[1])) ? '#7d776e' : 'var(--ink)'}">${x[1]}</strong></div>`).join('')}</div>
+    ${warn.length ? `<p class="small" style="color:var(--redink)">Above this level's size or CR limit: ${warn.join(', ')}.</p>` : ''}
+    <div class="box row" style="margin-top:12px;justify-content:space-between;background:#2a1c1e;border-color:#5a2a2e"><span><b style="color:#FFD3CF">DM ruling: extra companion slots</b><br><span class="small muted">Class allows ${r.maxComp} at Lv ${r.LV}</span></span><span class="step"><button data-a="slots" data-d="-1" aria-label="Remove a DM slot">−</button><span class="v">+${T.extraSlots}</span><button data-a="slots" data-d="1" aria-label="Add a DM slot">+</button></span></div>
+    <div class="row" style="margin-top:10px"><button data-a="override" class="${T.override ? 'danger' : ui.armed === 'ov' ? 'armed' : ''}" style="flex:1">${T.override ? 'DM override ON · tap to turn off' : ui.armed === 'ov' ? 'Tap again to allow over-limit choices' : 'DM override: off'}</button></div>
+    <p class="small muted">DM override lifts the level limits (improvements, Hit Dice, caps, unlock levels, bonded items). A badge shows while it is on.</p>
+    <div class="sect">Data</div>
+    <div class="row"><button data-a="backup">Backup to file</button><button data-a="restore">Restore from file</button><button class="${ui.armed === 'reset' ? 'armed' : 'danger'}" data-a="reset">${ui.armed === 'reset' ? 'Tap again: erase everything' : 'Erase all data'}</button></div>
+    <p class="small muted">Everything is saved on this phone only. Back up now and then; clearing Chrome's data erases it.</p>`;
+}
+function sheetRestore() {
+  const d = ui.restoreData;
+  return `<div class="row" style="margin-bottom:10px"><h2>Restore backup?</h2></div><p>This backup has <b>${d.companions.length}</b> companion${d.companions.length === 1 ? '' : 's'} (${d.companions.map((c) => esc(c.name)).join(', ')}). Restoring <b>replaces</b> everything on this phone.</p><div class="row"><button class="gold" data-a="doRestore">Replace with backup</button><button data-a="closeSheet">Cancel</button></div>`;
+}
+function sheetEdit() {
+  const d = ui.draft, A = (sel) => ABIL.map((a) => `<option ${a === sel ? 'selected' : ''}>${a}</option>`).join('');
+  let h = `<div class="row" style="margin-bottom:10px"><h2>${d._new ? 'New companion' : 'Edit companion'}</h2><button data-a="closeSheet">Cancel</button><button class="gold" data-a="saveEdit">Save</button></div>`;
+  h += `<div class="row" style="margin-bottom:10px"><div class="spr" style="width:128px;height:80px">${d.sprite ? `<img alt="" src="${d.sprite}">` : '<span class="ph">NO SPRITE</span>'}</div><button data-a="pickSprite">${d.sprite ? 'Change sprite' : 'Add sprite'}</button>${d.sprite ? '<button data-a="noSprite">Remove</button>' : ''}</div>`;
+  h += `<div class="fgrid">
+    <label class="f" style="grid-column:1/-1">Name<input type="text" data-f="name" value="${esc(d.name)}"></label>
+    <label class="f">Size<select data-f="size">${SIZES.map((s) => `<option ${s === d.size ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label class="f">Type<input type="text" data-f="type" value="${esc(d.type)}"></label>
+    <label class="f">CR<input type="text" data-f="cr" value="${esc(d.cr)}"></label>
+    <label class="f">Base AC<input type="number" inputmode="numeric" data-f="base.ac" value="${d.base.ac}"></label>
+    <label class="f">Base max HP<input type="number" inputmode="numeric" data-f="base.hp" value="${d.base.hp}"></label>
+    <label class="f">Current HP<input type="number" inputmode="numeric" data-f="hp" value="${d.hp}"></label>
+    <label class="f">Speed (ft)<input type="number" inputmode="numeric" data-f="base.speed" value="${d.base.speed}"></label>
+    <label class="f">Hit die<select data-f="base.hitDie">${[4, 6, 8, 10, 12, 20].map((x) => `<option value="${x}" ${x === d.base.hitDie ? 'selected' : ''}>d${x}</option>`).join('')}</select></label>
+    ${ABIL.map((a) => `<label class="f">${a}<input type="number" inputmode="numeric" data-f="abil.${a}" value="${d.base.abil[a]}"></label>`).join('')}
+    <label class="f" style="grid-column:1/-1">Senses (besides passive Perception)<input type="text" data-f="senses" value="${esc(d.senses)}"></label>
+    <label class="f" style="grid-column:1/-1">Languages<input type="text" data-f="languages" value="${esc(d.languages)}"></label>
+  </div>`;
+  h += '<div class="sect">Proficient skills</div><div class="fgrid">' + SKILLS.map((s) => `<label class="cb"><input type="checkbox" data-skill="${s[0]}" ${d.skillProf.includes(s[0]) ? 'checked' : ''}>${s[0]}</label>`).join('') + '</div>';
+  h += '<div class="sect">Proficient saves (from her sheet)</div><div class="fgrid">' + ABIL.map((a) => `<label class="cb"><input type="checkbox" data-save="${a}" ${d.saveProf.includes(a) ? 'checked' : ''}>${a}</label>`).join('') + '</div>';
+  h += '<div class="sect">Traits</div>' + d.traits.map((x, i) => `<div class="erow" data-row="traits" data-i="${i}"><input type="text" data-k="name" placeholder="Name" value="${esc(x.name)}"><textarea data-k="text" placeholder="What it does" style="grid-column:1/-1">${esc(x.text)}</textarea><button class="danger" data-a="delRow" data-list="traits" data-i="${i}">Remove</button></div>`).join('') + '<button data-a="addRow" data-list="traits">+ Add trait</button>';
+  h += `<div class="sect">Multiattack</div><label class="f">Leave empty if none<input type="text" data-f="multiattack" value="${esc(d.multiattack)}" placeholder="e.g. Two bite attacks."></label>`;
+  h += '<div class="sect">Attacks</div><p class="small muted" style="margin:0 0 6px">To-hit and damage bonus are worked out from the ability and her proficiency bonus.</p>' + d.attacks.map((x, i) => `<div class="erow" data-row="attacks" data-i="${i}"><input type="text" data-k="name" placeholder="Name" value="${esc(x.name)}"><select data-k="abil" aria-label="Ability">${A(x.abil)}</select><input type="text" data-k="reach" placeholder="Reach" value="${esc(x.reach)}"><input type="text" data-k="dice" placeholder="Dice e.g. 2d4" value="${esc(x.dice)}"><input type="text" data-k="type" placeholder="Damage type" value="${esc(x.type)}"><label class="cb"><input type="checkbox" data-k="natural" ${x.natural ? 'checked' : ''}>Natural weapon</label><button class="danger" data-a="delRow" data-list="attacks" data-i="${i}">Remove</button></div>`).join('') + '<button data-a="addRow" data-list="attacks">+ Add attack</button>';
+  h += '<div class="sect">Save-based abilities</div><p class="small muted" style="margin:0 0 6px">DC = 8 + ability modifier + proficiency bonus.</p>' + d.dcs.map((x, i) => `<div class="erow" data-row="dcs" data-i="${i}"><input type="text" data-k="name" placeholder="Name" value="${esc(x.name)}"><select data-k="abil" aria-label="DC ability">${A(x.abil)}</select><select data-k="save" aria-label="Save type">${A(x.save)}</select><textarea data-k="text" placeholder="What it does" style="grid-column:1/-1">${esc(x.text)}</textarea><button class="danger" data-a="delRow" data-list="dcs" data-i="${i}">Remove</button></div>`).join('') + '<button data-a="addRow" data-list="dcs">+ Add ability</button>';
+  h += '<div class="sect">Spells channelled through it</div>' + d.spells.map((x, i) => `<div class="erow" data-row="spells" data-i="${i}"><input type="text" data-k="name" placeholder="Spell" value="${esc(x.name)}"><input type="number" inputmode="numeric" data-k="uses" placeholder="Uses" value="${x.uses}" aria-label="Uses"><input type="text" data-k="detail" placeholder="Level, range, effect" value="${esc(x.detail)}" style="grid-column:1/-1"><button class="danger" data-a="delRow" data-list="spells" data-i="${i}">Remove</button></div>`).join('') + '<button data-a="addRow" data-list="spells">+ Add spell</button>';
+  h += '<div class="sect">Gear (up to 3 bonded at once)</div>' + d.gear.map((x, i) => `<div class="erow" data-row="gear" data-i="${i}"><input type="text" data-k="name" placeholder="Item" value="${esc(x.name)}"><label class="f">AC bonus<input type="number" inputmode="numeric" data-k="ac" value="${x.ac}"></label><label class="f">Max HP bonus<input type="number" inputmode="numeric" data-k="maxhp" value="${x.maxhp}"></label><label class="f">Speed bonus<input type="number" inputmode="numeric" data-k="speed" value="${x.speed}"></label><label class="f">Armor type<select data-k="armor">${['', 'Light', 'Medium', 'Heavy'].map((a) => `<option value="${a}" ${a === x.armor ? 'selected' : ''}>${a || 'Not armor'}</option>`).join('')}</select></label><button class="danger" data-a="delRow" data-list="gear" data-i="${i}">Remove</button></div>`).join('') + '<button data-a="addRow" data-list="gear">+ Add item</button>';
+  if (!d._new) h += `<div class="sect">Remove</div><button class="${ui.armed === 'del' ? 'armed' : 'danger'}" data-a="delCompanion">${ui.armed === 'del' ? 'Tap again to remove ' + esc(d.name) : 'Remove this companion'}</button>`;
+  return h + '<div class="row" style="margin-top:16px"><button class="gold" data-a="saveEdit" style="flex:1">Save</button></div>';
+}
+function syncDraft() {
+  const d = ui.draft, root = document.getElementById('sheet'); if (!d || !root) return;
+  root.querySelectorAll('[data-f]').forEach((el) => {
+    const f = el.dataset.f, num = el.type === 'number' || f === 'base.hitDie';
+    const v = num ? (el.value === '' ? 0 : +el.value) : el.value;
+    if (f.startsWith('base.')) d.base[f.slice(5)] = v; else if (f.startsWith('abil.')) d.base.abil[f.slice(5)] = v; else d[f] = v;
+  });
+  d.skillProf = [...root.querySelectorAll('[data-skill]')].filter((x) => x.checked).map((x) => x.dataset.skill);
+  d.saveProf = [...root.querySelectorAll('[data-save]')].filter((x) => x.checked).map((x) => x.dataset.save);
+  root.querySelectorAll('[data-row]').forEach((row) => {
+    const item = d[row.dataset.row][+row.dataset.i];
+    row.querySelectorAll('[data-k]').forEach((el) => { item[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? 0 : +el.value) : el.value; });
+  });
+}
+
+/* ================= render root ================= */
+function render() {
+  let c = ui.view === 'companion' ? cur() : null;
+  if (ui.view === 'companion' && !c) ui.view = 'party';
+  document.getElementById('app').innerHTML = ui.view === 'party' ? renderParty() : renderCompanion(c);
+  const sh = document.getElementById('sheet');
+  const scroll = sh.querySelector('.sheet') ? sh.querySelector('.sheet').scrollTop : 0;
+  if (ui.sheet) {
+    const body = ui.sheet === 'settings' ? sheetSettings() : ui.sheet === 'edit' ? sheetEdit() : sheetRestore();
+    sh.innerHTML = `<div class="sheet-bg" data-a="bgClose"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+    sh.querySelector('.sheet').scrollTop = scroll;
+  } else sh.innerHTML = '';
+  if (ui.view === 'companion' && ui.tab === 'hp') bindMarker(c);
+}
+
+/* ================= HP marker drag ================= */
+function bindMarker(c) {
+  const grab = document.getElementById('grab'), track = document.getElementById('track');
+  if (!grab || !track) return;
+  let dragging = false, val = c.hp;
+  const max = totals(c).max;
+  const show = (v) => {
+    const p = max ? v / max : 0;
+    document.getElementById('marker').style.left = `calc((100% - 30px) * ${p.toFixed(4)})`;
+    const b = document.getElementById('hpbar'); b.style.width = Math.round(p * 100) + '%'; b.style.background = hpCol(p);
+    grab.textContent = v; document.getElementById('hpnum').textContent = v;
+  };
+  grab.addEventListener('pointerdown', (e) => { dragging = true; grab.setPointerCapture(e.pointerId); e.preventDefault(); });
+  grab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const rc = track.getBoundingClientRect();
+    const f = Math.max(0, Math.min(1, (e.clientX - rc.left - 15) / (rc.width - 30)));
+    val = Math.round(f * max); show(val);
+  });
+  const end = () => { if (!dragging) return; dragging = false; if (val !== c.hp) { setHp(c, val); commit(); } };
+  grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+  grab.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (d) { e.preventDefault(); setHp(c, c.hp + d); commit(); setTimeout(() => { const g = document.getElementById('grab'); if (g) g.focus(); }, 0); }
+  });
+}
+function setHp(c, v) { const m = totals(c).max; const n = Math.max(0, Math.min(m, v)); if (n > 0) c.stable = false; c.hp = n; }
+function damage(c, n) { const t = Math.min(c.temp, n); c.temp -= t; const was = c.hp; c.hp = Math.max(0, c.hp - (n - t)); if (c.out && (was === 0 || c.hp === 0) && n - t > 0 && was === 0) c.stable = false; }
+function commit() { save(); render(); }
+
+/* ================= training ================= */
+function rollHD(c) { const r = 1 + Math.floor(Math.random() * c.base.hitDie); const con = Math.max(0, mod(c.base.abil.CON)); return [r, con]; }
+function canImp(c) { if (OV() || impUsed(c) < R().impCap) return true; toast(`Limit reached: ${R().impCap} improvements at Tamer level ${R().LV}. Level up, remove one, or use DM override.`); return false; }
+function addLog(c, text, eff, asi) { c.train.log.push({ id: uid(), text, eff, asi: !!asi }); }
+
+/* ================= actions ================= */
+const A = {
+  open: (d) => { ui.view = 'companion'; ui.id = d.id; ui.tab = 'hp'; ui.pick = null; render(); window.scrollTo(0, 0); },
+  party: () => { ui.view = 'party'; ui.pick = null; render(); window.scrollTo(0, 0); },
+  tab: (d) => { ui.tab = d.tab; ui.pick = null; render(); },
+  hideBanner: () => { S.sampleBanner = false; commit(); },
+  openSettings: () => { ui.sheet = 'settings'; render(); },
+  closeSheet: () => { ui.sheet = null; ui.draft = null; ui.armed = ''; render(); },
+  bgClose: (d, el, e) => { if (e.target === el && ui.sheet !== 'edit') A.closeSheet(); },
+  level: (d) => { S.tamer.level = Math.max(1, Math.min(20, S.tamer.level + +d.d)); commit(); },
+  spellMod: (d) => { S.tamer.spellMod = Math.max(-1, Math.min(7, S.tamer.spellMod + +d.d)); commit(); },
+  slots: (d) => { S.tamer.extraSlots = Math.max(0, Math.min(5, S.tamer.extraSlots + +d.d)); commit(); },
+  override: () => { if (S.tamer.override) { S.tamer.override = false; ui.armed = ''; } else if (ui.armed !== 'ov') { arm('ov'); } else { S.tamer.override = true; ui.armed = ''; } commit(); },
+  reset: () => { if (ui.armed !== 'reset') { arm('reset'); return render(); } S = samples(); S.companions = []; S.sampleBanner = false; ui.armed = ''; ui.sheet = null; ui.view = 'party'; commit(); toast('All data erased.'); },
+  shortRest: () => { S.companions.forEach((c) => { c.discharge = 0; c.shield = false; }); commit(); toast('Short rest: Elemental Discharge and Primordial Shield refreshed. Use the Soul Bond pool on each HP tab.'); },
+  longRest: () => {
+    if (ui.armed !== 'long') { arm('long'); return render(); }
+    ui.armed = '';
+    S.companions.forEach((c) => {
+      const m = totals(c).max;
+      c.hp = c.hp >= 1 ? m : c.stable ? Math.floor(m / 2) : 0; if (c.hp > 0) c.stable = false;
+      c.temp = 0; c.conds = []; c.exh = Math.max(0, c.exh - 1); c.discharge = 0; c.shield = false; c.spells.forEach((s) => (s.used = 0));
+    });
+    S.tamer.poolUsed = 0; commit(); toast('Long rest done. Companions at 0 HP but stable regain half their max HP.');
+  },
+  add: () => {
+    const r = R(), total = Math.min(6, r.maxComp + S.tamer.extraSlots);
+    if (S.companions.length >= total && !OV()) return toast(`Limit reached: ${total} companions at Tamer level ${r.LV}.`);
+    if (S.companions.length >= 6) return toast('The board holds up to 6 companions.');
+    ui.draft = blankCompanion(); ui.draft._new = true; ui.sheet = 'edit'; render();
+  },
+  edit: () => { ui.draft = JSON.parse(JSON.stringify(cur())); ui.sheet = 'edit'; render(); },
+  pickSprite: () => { syncDraft(); document.getElementById('spriteFile').click(); },
+  noSprite: () => { syncDraft(); ui.draft.sprite = null; render(); },
+  addRow: (d) => {
+    syncDraft();
+    const blank = { traits: { name: '', text: '' }, attacks: { name: '', abil: 'STR', reach: '5 ft', dice: '', type: '', natural: true }, dcs: { name: '', abil: 'CON', save: 'DEX', text: '' }, spells: { name: '', detail: '', uses: 1, used: 0 }, gear: { id: uid(), name: '', ac: 0, maxhp: 0, speed: 0, armor: '', on: false } }[d.list];
+    ui.draft[d.list].push(blank); render();
+  },
+  delRow: (d) => { syncDraft(); ui.draft[d.list].splice(+d.i, 1); render(); },
+  saveEdit: () => {
+    syncDraft();
+    const d = ui.draft; d.name = (d.name || '').trim() || 'Unnamed companion';
+    ABIL.forEach((a) => (d.base.abil[a] = Math.max(1, Math.min(30, d.base.abil[a] || 10))));
+    d.base.hp = Math.max(1, d.base.hp || 1); d.base.speed = Math.max(0, d.base.speed || 0);
+    const isNew = d._new; delete d._new;
+    d.gear = d.gear.filter((g) => (g.name || '').trim()); d.traits = d.traits.filter((x) => (x.name || x.text || '').trim());
+    d.attacks = d.attacks.filter((x) => (x.name || '').trim()); d.dcs = d.dcs.filter((x) => (x.name || '').trim()); d.spells = d.spells.filter((x) => (x.name || '').trim());
+    d.spells.forEach((s) => { s.uses = Math.max(0, Math.min(9, s.uses || 0)); s.used = Math.min(s.used || 0, s.uses); });
+    if (isNew) { d.hp = totals(d).max; S.companions.push(d); ui.view = 'companion'; ui.id = d.id; ui.tab = 'hp'; }
+    else { const i = S.companions.findIndex((c) => c.id === d.id); d.hp = Math.min(d.hp, totals(d).max); S.companions[i] = d; }
+    ui.sheet = null; ui.draft = null; commit(); toast('Saved.');
+  },
+  delCompanion: () => {
+    if (ui.armed !== 'del') { syncDraft(); arm('del'); return render(); }
+    S.companions = S.companions.filter((c) => c.id !== ui.draft.id); ui.armed = ''; ui.sheet = null; ui.draft = null; ui.view = 'party'; commit(); toast('Companion removed.');
+  },
+  cycleElem: () => { const c = cur(); if (R().LV < 3 && !OV()) return toast('Infuse unlocks at Tamer level 3.'); c.element = EORDER[(EORDER.indexOf(c.element) + 1) % EORDER.length]; commit(); },
+  vessel: () => {
+    const c = cur();
+    if (c.out) { c.out = false; if (c.hp === 0) c.stable = true; commit(); return toast(c.hp === 0 ? 'Recalled and stabilised.' : 'Recalled to its vessel.'); }
+    const other = S.companions.find((x) => x.out && x.id !== c.id);
+    if (other && !OV()) return toast(`Recall ${other.name} first: only one companion can be summoned at a time.`);
+    c.out = true; commit();
+  },
+  hp: (d) => { const c = cur(), n = +d.d; if (n < 0) damage(c, -n); else setHp(c, c.hp + n); commit(); },
+  amt: (d) => { const c = cur(), v = parseInt(document.getElementById('amt').value, 10); if (!(v > 0)) return toast('Type an amount first.'); if (+d.d < 0) damage(c, v); else setHp(c, c.hp + v); commit(); },
+  temp: (d) => { const c = cur(); c.temp = Math.max(0, c.temp + +d.d); commit(); },
+  pool: (d) => {
+    const c = cur(), r = R(), left = r.pool - S.tamer.poolUsed, m = totals(c).max;
+    const n = Math.min(+d.d, left, m - c.hp); if (n <= 0) return toast(left <= 0 ? 'The Soul Bond pool is empty until a long rest.' : 'Already at full HP.');
+    setHp(c, c.hp + n); S.tamer.poolUsed += n; commit();
+  },
+  gear: (d) => {
+    const c = cur(), g = c.gear.find((x) => x.id === d.gid);
+    if (!g.on && totals(c).bonded >= 3 && !OV()) return toast('A companion can be bonded to at most 3 items. Unequip one first.');
+    const before = totals(c).max; g.on = !g.on; const after = totals(c).max;
+    if (g.on && after > before) c.hp += after - before; c.hp = Math.min(c.hp, after); commit();
+  },
+  maxAdj: (d) => { const c = cur(); c.maxAdj += +d.d; if (totals(c).max < 1) c.maxAdj -= +d.d; c.hp = Math.min(c.hp, totals(c).max); commit(); },
+  cond: (d) => { const c = cur(), i = c.conds.indexOf(d.k); if (i >= 0) c.conds.splice(i, 1); else c.conds.push(d.k); commit(); },
+  exh: (d) => { const c = cur(); c.exh = Math.max(0, Math.min(6, c.exh + +d.d)); commit(); },
+  spell: (d) => { const sp = cur().spells[+d.si], i = +d.i; sp.used = sp.used > i ? i : i + 1; commit(); },
+  discharge: (d) => { const c = cur(), i = +d.i; c.discharge = c.discharge > i ? i : i + 1; commit(); },
+  shield: () => { const c = cur(); c.shield = !c.shield; commit(); },
+  cancelPick: () => { ui.pick = null; render(); },
+  imp: (d) => {
+    const c = cur(), r = R(), k = d.k;
+    if (k === 'asi') {
+      if (!OV() && asiUsed(c) >= r.asiCap) return toast(`All ASI Hit Dice for Tamer level ${r.LV} are taken (ASIs at 4, 8, 12, 16, 19).`);
+      const [x, con] = rollHD(c); c.train.hd++; c.train.hpTrain += x + con; c.hp += x + con;
+      addLog(c, `Tamer ASI: +1 Hit Die, rolled ${x} + CON ${con} = +${x + con} max HP`, { t: 'hd', amt: x + con }, true); return commit();
+    }
+    if (!canImp(c)) return;
+    if (k === 'speed') {
+      const cap = totals(c).cap;
+      if (c.base.speed + 15 * c.train.spdTrain >= cap && !OV()) return toast(`Speed is already at its cap of ${cap} ft (150% of base).`);
+      c.train.spdTrain++; addLog(c, `Speed Training: +15 ft (cap ${cap} ft)`, { t: 'spd' }); return commit();
+    }
+    if (k === 'tough') { const [x, con] = rollHD(c); c.train.hd++; c.train.hpTrain += x + con; c.hp += x + con; addLog(c, `Toughen Up: +1 Hit Die, rolled ${x} + CON ${con} = +${x + con} max HP`, { t: 'hd', amt: x + con }); return commit(); }
+    if (k === 'throat') { if (c.train.throat >= r.throatCap && !OV()) return toast(`Go For the Throat can be taken ${r.throatCap}× at Tamer level ${r.LV}.`); c.train.throat++; addLog(c, 'Go For the Throat: +1 natural attack & damage', { t: 'throat' }); return commit(); }
+    ui.pick = { boost: 'boost', survival: 'survival', war: 'war' }[k]; render();
+  },
+  pickAbil: (d) => { const c = cur(); if (c.base.abil[d.k] >= 20 && !OV()) return toast('Ability Boost goes up to 20.'); c.base.abil[d.k]++; const m0 = mod(c.base.abil[d.k] - 1), m1 = mod(c.base.abil[d.k]); addLog(c, `Ability Boost: ${d.k} ${c.base.abil[d.k] - 1} → ${c.base.abil[d.k]}${m1 !== m0 ? ' (modifier now ' + sg(m1) + ')' : ' (modifier rises at ' + (c.base.abil[d.k] + 1) + ')'}`, { t: 'abil', k: d.k }); ui.pick = null; commit(); },
+  pickSave: (d) => { const c = cur(); c.train.saves.push(d.k); addLog(c, `Survival Instincts: proficient in ${d.k} saves`, { t: 'save', k: d.k }); ui.pick = null; commit(); },
+  pickArmor: (d) => {
+    const c = cur(), order = ['Light', 'Medium', 'Heavy'], need = order.slice(0, order.indexOf(d.k)).filter((x) => !c.train.armor.includes(x));
+    if (need.length && !OV()) return toast(`Needs ${need.join(' and ')} armor proficiency first.`);
+    c.train.armor.push(d.k); addLog(c, `War Training: ${d.k} armor`, { t: 'armor', k: d.k }); ui.pick = null; commit();
+  },
+  pickWeapons: () => { const c = cur(); addLog(c, 'War Training: two weapons (note which on her sheet)', { t: 'weapons' }); ui.pick = null; commit(); },
+  unimp: (d) => {
+    const c = cur(), l = c.train.log[+d.i], e = l.eff || {};
+    if (e.t === 'spd') c.train.spdTrain = Math.max(0, c.train.spdTrain - 1);
+    if (e.t === 'hd') { c.train.hd = Math.max(0, c.train.hd - 1); c.train.hpTrain -= e.amt; }
+    if (e.t === 'abil') c.base.abil[e.k] = Math.max(1, c.base.abil[e.k] - 1);
+    if (e.t === 'throat') c.train.throat = Math.max(0, c.train.throat - 1);
+    if (e.t === 'save') c.train.saves = c.train.saves.filter((x) => x !== e.k);
+    if (e.t === 'armor') c.train.armor = c.train.armor.filter((x) => x !== e.k);
+    c.train.log.splice(+d.i, 1); c.hp = Math.min(c.hp, totals(c).max); commit();
+  },
+  backup: () => {
+    try {
+      const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'tamer-board-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('Backup saved to your Downloads.');
+    } catch (e) { toast('Backup failed on this browser.'); }
+  },
+  restore: () => document.getElementById('restoreFile').click(),
+  doRestore: () => { S = ui.restoreData; ui.restoreData = null; ui.sheet = null; ui.view = 'party'; commit(); toast('Backup restored.'); }
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const fn = A[el.dataset.a]; if (fn) fn(el.dataset, el, e);
+});
+document.getElementById('restoreFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  f.text().then((txt) => {
+    const d = JSON.parse(txt);
+    if (!d || !Array.isArray(d.companions) || !d.tamer) throw new Error('bad');
+    ui.restoreData = d; ui.sheet = 'restore'; render();
+  }).catch(() => toast('That file is not a Tamer Board backup.'));
+});
+document.getElementById('spriteFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const sc = Math.min(1, 192 / img.width, 160 / img.height), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
+    cx.imageSmoothingEnabled = sc < 1; cx.drawImage(img, 0, 0, w, h);
+    ui.draft.sprite = cv.toDataURL('image/png'); URL.revokeObjectURL(url); render();
+  };
+  img.onerror = () => toast('Could not read that image.');
+  img.src = url;
+});
+
+save(); render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+window.__tamer = { get S() { return S; }, ui, R, totals };
+}
+</script>
+</body>
+</html>
